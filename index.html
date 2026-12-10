@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi Local Hub — Testnet Sandbox</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181b24;
+      --card-2: #202431;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-2: #7c3aed;
+      --ok: #10b981;
+      --border: #2c3142;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 14px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    h2 { font-size: 15px; margin: 0; color: #e5e7eb; }
+    p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { font-size: 12px; color: var(--muted); display: grid; gap: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-2), #5b21b6);
+    }
+    button.secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat .k { font-size: 11px; color: var(--muted); }
+    .stat .v { font-size: 17px; font-weight: 800; margin-top: 4px; color: #fbbf24; }
+    .list { display: grid; gap: 8px; }
+    .item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .ok { color: var(--ok); font-weight: 700; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>Pi Local Hub</h1>
+        <p>Prototipo local para pruebas en navegador y Pi Browser</p>
+      </div>
+      <span class="badge">TESTNET SANDBOX</span>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2 id="walletStatus">Cartera simulada desconectada</h2>
+          <p id="walletUser">Conecta un perfil de prueba para simular saldo</p>
+        </div>
+        <button id="connectBtn" class="gold" type="button">Conectar</button>
+      </div>
+      <div class="grid-2">
+        <div class="stat">
+          <div class="k">SALDO DE PRUEBA</div>
+          <div class="v" id="balanceVal">0.00 π</div>
+        </div>
+        <div class="stat">
+          <div class="k">REFERENCIA (€ / π)</div>
+          <div class="v" id="rateVal">1.00 €</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Calculadora rápida y registro local</h2>
+      <div class="grid-2">
+        <label>
+          Concepto
+          <input id="conceptInput" type="text" placeholder="Ej. Servicio local" />
+        </label>
+        <label>
+          Importe (€)
+          <input id="eurInput" type="number" step="0.01" min="0" value="12" />
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>
+          Valor de 1 π en € (simulado)
+          <input id="rateInput" type="number" step="0.01" min="0.01" value="1.00" />
+        </label>
+        <label>
+          Reparto entre participantes
+          <select id="splitSelect">
+            <option value="1">1 persona (100%)</option>
+            <option value="2">2 personas (50% / 50%)</option>
+            <option value="3">3 personas (33.3% c/u)</option>
+          </select>
+        </label>
+      </div>
+      <div class="stat">
+        <div class="k">EQUIVALENCIA CALCULADA</div>
+        <div class="v" id="calcOutput">12.00 π (12.00 π por parte)</div>
+      </div>
+      <div class="row">
+        <button id="saveBtn" type="button" style="flex: 1;">Registrar movimiento</button>
+        <button id="clearBtn" class="secondary" type="button">Limpiar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <h2>Historial guardado en este dispositivo</h2>
+        <span class="ok" id="countLabel">0 registros</span>
+      </div>
+      <div class="list" id="txList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pi_local_hub_state_v1";
+    const defaultState = {
+      connected: false,
+      user: "@demo_usuario",
+      balance: 250.0,
+      rate: 1.0,
+      txs: []
+    };
+
+    let state = loadState();
+
+    const $ = (id) => document.getElementById(id);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function computePi() {
+      const eur = Math.max(0, parseFloat($("eurInput").value) || 0);
+      const rate = Math.max(0.01, parseFloat($("rateInput").value) || 1);
+      const parts = Math.max(1, parseInt($("splitSelect").value, 10) || 1);
+      const totalPi = eur / rate;
+      const perPart = totalPi / parts;
+      $("rateVal").textContent = `${rate.toFixed(2)} €`;
+      $("calcOutput").textContent = `${totalPi.toFixed(2)} π (${perPart.toFixed(2)} π por parte)`;
+      return { eur, rate, parts, totalPi, perPart };
+    }
+
+    function render() {
+      $("walletStatus").textContent = state.connected
+        ? "Cartera simulada conectada"
+        : "Cartera simulada desconectada";
+      $("walletUser").textContent = state.connected
+        ? `Perfil activo: ${state.user} (solo simulación local)` : "Conecta un perfil de prueba para simular saldo"; $("connectBtn").textContent = state.connected ? "Desconectar" : "Conectar"; $("balanceVal").textContent = `${state.balance.toFixed(2)} π`;
+      $("rateInput").value = state.rate;
+
+      computePi();
+
+      $("countLabel").textContent = `${state.txs.length} registro${state.txs.length === 1 ? "" : "s"}`;
+      const listEl = $("txList");
+      listEl.innerHTML = "";
+
+      if (!state.txs.length) {
+        listEl.innerHTML = `<p>Aún no hay movimientos guardados en este navegador.</p>`;
+        return;
+      }
+
+      state.txs.slice().reverse().forEach((tx) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div>
+            <strong>${escapeHtml(tx.concept)}</strong>
+            <div style="font-size:11px;color:#9ca3af;">${tx.eur.toFixed(2)} € · ${tx.parts} parte(s)</div>
+          </div>
+          <div style="font-weight:800;color:#fbbf24;">${tx.totalPi.toFixed(2)} π</div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    $("connectBtn").addEventListener("click", () => {
+      state.connected = !state.connected;
+      saveState();
+      render();
+    });
+
+    ["eurInput", "rateInput", "splitSelect"].forEach((id) => {
+      $(id).addEventListener("input", () => {
+        state.rate = Math.max(0.01, parseFloat($("rateInput").value) || 1);
+        saveState();
+        computePi();
+      });
+    });
+
+    $("saveBtn").addEventListener("click", () => {
+      const concept = $("conceptInput").value.trim() || "Movimiento de prueba";
+      const calc = computePi();
+      state.txs.push({
+        id: Date.now(),
+        concept,
+        eur: calc.eur,
+        parts: calc.parts,
+        totalPi: calc.totalPi
+      });
+      $("conceptInput").value = "";
+      saveState();
+      render();
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      state.txs = [];
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
